@@ -6,6 +6,7 @@ import backend.service.CorrentistaService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -63,6 +64,34 @@ public class CorrentistaController {
                 "sucesso",
                 "Correntista cadastrado com sucesso."
         );
+
+        return "redirect:/correntistas";
+    }
+
+    @PostMapping("/{id}/bloquear")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public String bloquear(@PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+        try {
+            correntistaService.bloquear(id);
+            redirectAttributes.addFlashAttribute("sucesso", "Correntista bloqueado com sucesso.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("erro", e.getMessage());
+        }
+
+        return "redirect:/correntistas";
+    }
+
+    @PostMapping("/{id}/desbloquear")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public String desbloquear(@PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+        try {
+            correntistaService.desbloquear(id);
+            redirectAttributes.addFlashAttribute("sucesso", "Correntista desbloqueado com sucesso.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("erro", e.getMessage());
+        }
 
         return "redirect:/correntistas";
     }

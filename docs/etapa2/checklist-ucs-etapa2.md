@@ -4,7 +4,7 @@
 >
 > Pontuação da etapa (Cronograma): UC23 + UC22 + UC24 + UC07 + UC08 + RNF 05 + RNF 07 + RNF 08 + RNF 09 = **100 pts** (+ UC09 opcional = **115 pts**)
 
-## Status: Em andamento — ~55/100 pts garantidos
+## Status: Em andamento — ~65/100 pts garantidos
 
 | Item | Pts | Status | O que falta |
 | --- | --- | --- | --- |
@@ -12,7 +12,7 @@
 | RNF 05 (PRG) | 10 | Concluído | — |
 | RNF 07 (paginação) | 10 | Concluído | — |
 | RNF 09 (autorização) | 10 | Concluído | Autenticação por filtro e autorizações por papel/propriedade com Spring Security; CSRF permanece desabilitado e deve ser avaliado separadamente |
-| UC24 | 10 | Parcial | Falta ação em `CorrentistaController`/`CorrentistaService` para o admin bloquear/desbloquear (campo e leitura já existem) |
+| UC24 | 10 | Concluído | Administrador bloqueia/desbloqueia correntistas na listagem; bloqueados recebem aviso no login e sessões ativas são invalidadas na próxima requisição |
 | RNF 08 (autenticação) | 10 | Concluído | `UserDetailsService` autentica pelo login; novas senhas usam BCrypt e credenciais legadas são convertidas no primeiro login válido |
 | UC22 | 10 | Não implementado | Criar `CategoriaController` + service + template de listagem (entidade/repository já existem) |
 | UC23 | 10 | Não implementado | Criar `CategoriaController` + service + template de cadastro/edição |
@@ -177,9 +177,9 @@
 
 - [ ] Concluído — Responsável: Vinícius Ares (campo no model) / Athena22 (uso do campo) (parcial)
 
-> **Arquivos:** `Correntista.java` (campo `bloqueado`, commit `108ddbe`, Vinícius Ares), `CorrentistaService.java` (`autenticar` impede login de bloqueado) e `templates/correntista/list.html` (exibe o status, somente leitura) — ambos do commit `571b00f`, Athena22.
+> **Arquivos:** `CorrentistaService.bloquear`, `CorrentistaController.bloquear`, `BloqueadoAuthenticationFilter` e `templates/correntista/list.html`.
 >
-> Falta: nenhuma ação em `CorrentistaController`/`CorrentistaService` para o administrador efetivamente bloquear/desbloquear — só existe a leitura do campo.
+> O administrador bloqueia/desbloqueia correntistas pela listagem. A autenticação recusa novos logins com mensagem específica para conta bloqueada; o filtro invalida sessões existentes na próxima requisição autenticada.
 >
 > **Pré-condição**
 >

@@ -18,6 +18,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -78,5 +79,48 @@ class CorrentistaSecurityTest {
         assertThat(legado.getSenha()).startsWith("{bcrypt}");
         assertThat(passwordEncoder.matches("admin123", legado.getSenha())).isTrue();
         verify(correntistaRepository).save(legado);
+    }
+
+    @Test
+    void bloquearMarcaCorrentistaComoBloqueado() {
+        Correntista correntista = new Correntista();
+        correntista.setPapel(Papel.CORRENTISTA);
+        when(correntistaRepository.findById(12L)).thenReturn(Optional.of(correntista));
+        when(correntistaRepository.save(correntista)).thenReturn(correntista);
+        CorrentistaService correntistaService = new CorrentistaService(correntistaRepository, passwordEncoder);
+
+        Correntista bloqueado = correntistaService.bloquear(12L);
+
+        assertThat(bloqueado.isBloqueado()).isTrue();
+        verify(correntistaRepository).save(correntista);
+    }
+
+    @Test
+    void naoPermiteBloquearAdministrador() {
+        Correntista administrador = new Correntista();
+        administrador.setPapel(Papel.ADMINISTRADOR);
+        when(correntistaRepository.findById(1L)).thenReturn(Optional.of(administrador));
+        CorrentistaService correntistaService = new CorrentistaService(correntistaRepository, passwordEncoder);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> correntistaService.bloquear(1L))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Somente correntistas podem ter o acesso alterado.");
+
+        verify(correntistaRepository, never()).save(any(Correntista.class));
+    }
+
+    @Test
+    void desbloquearMarcaCorrentistaComoAtivo() {
+        Correntista correntista = new Correntista();
+        correntista.setPapel(Papel.CORRENTISTA);
+        correntista.setBloqueado(true);
+        when(correntistaRepository.findById(12L)).thenReturn(Optional.of(correntista));
+        when(correntistaRepository.save(correntista)).thenReturn(correntista);
+        CorrentistaService correntistaService = new CorrentistaService(correntistaRepository, passwordEncoder);
+
+        Correntista desbloqueado = correntistaService.desbloquear(12L);
+
+        assertThat(desbloqueado.isBloqueado()).isFalse();
+        verify(correntistaRepository).save(correntista);
     }
 }

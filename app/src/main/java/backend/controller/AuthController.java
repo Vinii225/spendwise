@@ -8,6 +8,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -37,8 +40,11 @@ public class AuthController {
     }
 
     @GetMapping
-    public String login(Model model) {
+    public String login(@RequestParam(defaultValue = "false") boolean bloqueado, Model model) {
         model.addAttribute("loginForm", new Correntista());
+        if (bloqueado) {
+            model.addAttribute("erro", "Sua conta foi bloqueada. Procure um administrador.");
+        }
 
         return "auth/login";
     }
@@ -60,9 +66,12 @@ public class AuthController {
                     )
             );
         } catch (AuthenticationException exception) {
+            String mensagem = exception instanceof LockedException || exception instanceof DisabledException
+                    ? "Sua conta foi bloqueada. Procure um administrador."
+                    : "Login ou senha inválidos.";
             redirectAttributes.addFlashAttribute(
                     "erro",
-                    "Login ou senha inválidos."
+                    mensagem
             );
 
             return "redirect:/auth";
