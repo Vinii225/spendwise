@@ -4,7 +4,7 @@
 >
 > Pontuação da etapa (Cronograma): UC23 + UC22 + UC24 + UC07 + UC08 + RNF 05 + RNF 07 + RNF 08 + RNF 09 = **100 pts** (+ UC09 opcional = **115 pts**)
 
-## Status: Em andamento — ~50/100 pts garantidos
+## Status: Em andamento — ~50/100 pts obrigatórios + 15 opcionais
 
 | Item | Pts | Status | O que falta |
 | --- | --- | --- | --- |
@@ -17,21 +17,19 @@
 | UC22 | 10 | Não implementado | Criar `CategoriaController` + service + template de listagem (entidade/repository já existem) |
 | UC23 | 10 | Não implementado | Criar `CategoriaController` + service + template de cadastro/edição |
 | UC08 | 15 | Concluído | — |
-| UC09 (opcional) | 15 | Não implementado | Criar endpoint, gráfico de linhas e controles de categorias; UC08 já está disponível como base |
+| UC09 (opcional) | 15 | Concluído | — |
 
-**Ordem sugerida para o que ainda está pendente:** UC22 → UC23 (mesma base, desbloqueia CRUD de categoria) → UC24 (ação de bloqueio, pouco esforço) → RNF 08 (hash de senha, pouco esforço, risco de segurança) → RNF 09 (migração para Spring Security) → UC09 (opcional, bônus).
+**Ordem sugerida para o que ainda está pendente:** UC22 → UC23 (mesma base, desbloqueia CRUD de categoria) → UC24 (ação de bloqueio, pouco esforço) → RNF 08 (hash de senha, pouco esforço, risco de segurança) → RNF 09 (migração para Spring Security).
 
 ### Tarefas disponíveis no Kanban
 
 As tarefas abaixo estão no backlog sem responsável definido e podem ser assumidas:
 
 - **#5 — Setup — Layout base Thymeleaf + Bootstrap:** consolidar o layout visual compartilhado.
-- **#22 — UC09 — Correntista consulta orçamento anual em forma de gráfico:** caso de uso opcional.
-- **#30 — UC09 — Endpoint JSON do orçamento anual:** suporte de dados para o gráfico.
-- **#31 — UC09 — Gráfico de linhas no front:** visualização das categorias por mês.
-- **#32 — UC09 — Seletor de ano e toggle de categorias no gráfico:** filtros da visualização.
 
 A tarefa **#6 — DevOps — Pipeline de CI com GitHub Actions** já foi implementada no workflow [`ci.yml`](../../.github/workflows/ci.yml), mas ainda precisa ter o status do Kanban sincronizado.
+
+As tasks **#22, #30, #31 e #32** foram implementadas na branch da UC09 e devem ser movidas para concluídas no Kanban após o merge.
 
 As tarefas **#17, #18, #19, #25 e #26** não foram consideradas disponíveis porque já estão atribuídas ou em andamento por outro integrante.
 
@@ -100,9 +98,9 @@ As tarefas **#17, #18, #19, #25 e #26** não foram consideradas disponíveis por
 
 `15 pts` · opcional (para ninjas)
 
-- [ ] Concluído — Responsável: ____________
+- [x] Concluído — Responsável: Vinícius Ares
 
-> **Arquivos:** ainda não implementado. O trabalho está dividido nas issues #22, #30, #31 e #32 e pode reutilizar a consulta anual já implementada no UC08.
+> **Arquivos:** `OrcamentoGraficoController.java` (`GET /api/orcamento`), `OrcamentoGraficoResponse.java` (adaptador para o formato do gráfico), `templates/orcamento/list.html` (Chart.js, seleção de ano e toggle por categoria) e `OrcamentoGraficoControllerTest.java`.
 >
 > **Pré-condição**
 >
