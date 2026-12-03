@@ -2,12 +2,10 @@ package backend.controller;
 
 import backend.dto.ComentarioForm;
 import backend.model.Comentario;
-import backend.model.Correntista;
-import backend.model.Papel;
 import backend.model.Transacao;
 import backend.repository.TransacaoRepository;
 import backend.service.ComentarioService;
-import jakarta.servlet.http.HttpSession;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,7 +14,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -33,28 +30,28 @@ public class ComentarioCrudController {
     }
 
     @GetMapping("/transacoes/{id}/comentarios")
-    public String listar(@PathVariable Long id, HttpSession session, Model model) {
+    @PreAuthorize("@resourceAuthorization.canAccessTransacao(#p0, authentication)")
+    public String listar(@PathVariable Long id, Model model) {
         Transacao transacao = buscarTransacao(id);
-        validarAcesso(transacao, session);
         model.addAttribute("transacao", transacao);
         model.addAttribute("comentarios", comentarioService.listarPorTransacao(id));
         return "comentario/list";
     }
 
     @GetMapping("/transacoes/{id}/comentario")
-    public String formularioCriacao(@PathVariable Long id, HttpSession session, Model model) {
+    @PreAuthorize("@resourceAuthorization.canAccessTransacao(#p0, authentication)")
+    public String formularioCriacao(@PathVariable Long id, Model model) {
         Transacao transacao = buscarTransacao(id);
-        validarAcesso(transacao, session);
         model.addAttribute("transacao", transacao);
         model.addAttribute("comentarioForm", new ComentarioForm());
         return "comentario/form";
     }
 
     @PostMapping("/transacoes/{id}/comentario")
+    @PreAuthorize("@resourceAuthorization.canAccessTransacao(#p0, authentication)")
     public String criar(@PathVariable Long id, @ModelAttribute("comentarioForm") ComentarioForm form,
-            HttpSession session, Model model, RedirectAttributes redirectAttributes) {
+            Model model, RedirectAttributes redirectAttributes) {
         Transacao transacao = buscarTransacao(id);
-        validarAcesso(transacao, session);
         try {
             comentarioService.criar(transacao, form);
             redirectAttributes.addFlashAttribute("sucesso", "Comentário adicionado com sucesso.");
@@ -67,9 +64,9 @@ public class ComentarioCrudController {
     }
 
     @GetMapping("/comentarios/{id}/editar")
-    public String formularioEdicao(@PathVariable Long id, HttpSession session, Model model) {
+    @PreAuthorize("@resourceAuthorization.canAccessComentario(#p0, authentication)")
+    public String formularioEdicao(@PathVariable Long id, Model model) {
         Comentario comentario = comentarioService.buscarPorId(id);
-        validarAcesso(comentario.getTransacao(), session);
         ComentarioForm form = new ComentarioForm();
         form.setTexto(comentario.getTexto());
         model.addAttribute("comentario", comentario);
@@ -79,19 +76,19 @@ public class ComentarioCrudController {
     }
 
     @PostMapping("/comentarios/{id}")
+    @PreAuthorize("@resourceAuthorization.canAccessComentario(#p0, authentication)")
     public String editar(@PathVariable Long id, @ModelAttribute("comentarioForm") ComentarioForm form,
-            HttpSession session, RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes) {
         Comentario comentario = comentarioService.buscarPorId(id);
-        validarAcesso(comentario.getTransacao(), session);
         comentarioService.editar(id, form);
         redirectAttributes.addFlashAttribute("sucesso", "Comentário atualizado com sucesso.");
         return "redirect:/transacoes/" + comentario.getTransacao().getId() + "/comentarios";
     }
 
     @PostMapping("/comentarios/{id}/excluir")
-    public String excluir(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
+    @PreAuthorize("@resourceAuthorization.canAccessComentario(#p0, authentication)")
+    public String excluir(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         Comentario comentario = comentarioService.buscarPorId(id);
-        validarAcesso(comentario.getTransacao(), session);
         Long transacaoId = comentario.getTransacao().getId();
         comentarioService.excluir(id);
         redirectAttributes.addFlashAttribute("sucesso", "Comentário excluído com sucesso.");
@@ -103,12 +100,4 @@ public class ComentarioCrudController {
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Transação não encontrada."));
     }
 
-    private void validarAcesso(Transacao transacao, HttpSession session) {
-        Correntista usuario = (Correntista) session.getAttribute("usuario");
-        if (usuario.isBloqueado()
-                || (usuario.getPapel() != Papel.ADMINISTRADOR
-                && !transacao.getConta().getCorrentista().getId().equals(usuario.getId()))) {
-            throw new ResponseStatusException(FORBIDDEN, "Acesso negado.");
-        }
-    }
 }

@@ -10,16 +10,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import backend.dto.TransacaoForm;
-import backend.model.Correntista;
 import backend.model.Movimento;
-import backend.model.Papel;
 import backend.model.Transacao;
 import backend.repository.CategoriaRepository;
 import backend.service.TransacaoService;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.web.server.ResponseStatusException;
-
-import static org.springframework.http.HttpStatus.FORBIDDEN;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @Controller
 @RequestMapping("/transacoes")
@@ -35,9 +31,9 @@ public class TransacaoController {
     }
 
     @GetMapping("/{id}/editar")
-    public String formularioEdicao(@PathVariable Long id, HttpSession session, Model model) {
+    @PreAuthorize("@resourceAuthorization.canAccessTransacao(#p0, authentication)")
+    public String formularioEdicao(@PathVariable Long id, Model model) {
         Transacao transacao = transacaoService.buscarPorId(id);
-        validarAcesso(transacao, session);
         TransacaoForm form = new TransacaoForm();
         form.setData(transacao.getData());
         form.setDescricao(transacao.getDescricao());
@@ -52,12 +48,12 @@ public class TransacaoController {
     }
 
     @PostMapping("/{id}")
+    @PreAuthorize("@resourceAuthorization.canAccessTransacao(#p0, authentication)")
     public String editar(@PathVariable Long id,
             @ModelAttribute("transacaoForm") TransacaoForm form,
-            HttpSession session, Model model,
+            Model model,
             RedirectAttributes redirectAttributes) {
         try {
-            validarAcesso(transacaoService.buscarPorId(id), session);
             transacaoService.editar(id, form);
             redirectAttributes.addFlashAttribute("sucesso", "Transação editada com sucesso.");
             return "redirect:/transacoes/" + id + "/editar";
@@ -74,12 +70,4 @@ public class TransacaoController {
         model.addAttribute("movimentos", Movimento.values());
     }
 
-    private void validarAcesso(Transacao transacao, HttpSession session) {
-        Correntista usuario = (Correntista) session.getAttribute("usuario");
-        if (usuario.isBloqueado()
-                || (usuario.getPapel() != Papel.ADMINISTRADOR
-                && !transacao.getConta().getCorrentista().getId().equals(usuario.getId()))) {
-            throw new ResponseStatusException(FORBIDDEN, "Acesso negado.");
-        }
-    }
 }

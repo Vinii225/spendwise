@@ -2,13 +2,11 @@ package backend.controller;
 
 import backend.dto.TransacaoForm;
 import backend.model.Conta;
-import backend.model.Correntista;
 import backend.model.Movimento;
-import backend.model.Papel;
 import backend.repository.CategoriaRepository;
 import backend.repository.ContaRepository;
 import backend.service.TransacaoService;
-import jakarta.servlet.http.HttpSession;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Controller
@@ -38,19 +35,19 @@ public class TransacaoCriacaoController {
     }
 
     @GetMapping("/nova")
-    public String formulario(@RequestParam Long contaId, HttpSession session, Model model) {
+    @PreAuthorize("@resourceAuthorization.canAccessConta(#p0, authentication)")
+    public String formulario(@RequestParam Long contaId, Model model) {
         Conta conta = buscarConta(contaId);
-        validarAcesso(conta, session);
         prepararFormulario(model, conta);
         return "transacao/nova";
     }
 
     @PostMapping
+    @PreAuthorize("@resourceAuthorization.canAccessConta(#p0, authentication)")
     public String criar(@RequestParam Long contaId,
             @ModelAttribute("transacaoForm") TransacaoForm form,
-            HttpSession session, Model model, RedirectAttributes redirectAttributes) {
+            Model model, RedirectAttributes redirectAttributes) {
         Conta conta = buscarConta(contaId);
-        validarAcesso(conta, session);
         try {
             transacaoService.criar(conta, form);
             redirectAttributes.addFlashAttribute("sucesso", "Transação criada com sucesso.");
@@ -74,12 +71,4 @@ public class TransacaoCriacaoController {
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Conta não encontrada."));
     }
 
-    private void validarAcesso(Conta conta, HttpSession session) {
-        Correntista usuario = (Correntista) session.getAttribute("usuario");
-        if (usuario.isBloqueado()
-                || (usuario.getPapel() != Papel.ADMINISTRADOR
-                && !conta.getCorrentista().getId().equals(usuario.getId()))) {
-            throw new ResponseStatusException(FORBIDDEN, "Acesso negado.");
-        }
-    }
 }

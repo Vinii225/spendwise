@@ -2,15 +2,19 @@ package backend.controller;
 
 import backend.model.Comentario;
 import backend.model.Conta;
-import backend.model.Correntista;
 import backend.model.Movimento;
-import backend.model.Papel;
 import backend.model.Transacao;
 import backend.repository.ComentarioRepository;
 import backend.repository.ContaRepository;
 import backend.repository.TransacaoRepository;
-import jakarta.servlet.http.HttpSession;
+import backend.security.ResourceAuthorizationService;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,10 +22,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Controller
@@ -40,6 +39,7 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 public class ContaExtratoController {
 
     private final ContaRepository contaRepository;
+    private final ResourceAuthorizationService resourceAuthorization;
     private final TransacaoRepository transacaoRepository;
     private final ComentarioRepository comentarioRepository;
 
@@ -47,21 +47,20 @@ public class ContaExtratoController {
 
     public ContaExtratoController(ContaRepository contaRepository,
             TransacaoRepository transacaoRepository,
-            ComentarioRepository comentarioRepository) {
+            ComentarioRepository comentarioRepository,
+    ResourceAuthorizationService resourceAuthorization) {
         this.contaRepository = contaRepository;
         this.transacaoRepository = transacaoRepository;
         this.comentarioRepository = comentarioRepository;
+        this.resourceAuthorization = resourceAuthorization;
     }
 
     @GetMapping
-        public String listarContas(@PageableDefault(size = 9, sort = "id") Pageable pageable,
-            Model model, HttpSession session) {
-        Correntista usuario = usuarioDaSessao(session);
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'CORRENTISTA')")
+    public String listarContas(@PageableDefault(size = 9, sort = "id") Pageable pageable,
+            Model model, Authentication authentication) {
         Pageable paginaLimitada = limitarPagina(pageable);
-        var contas = usuario.getPapel() == Papel.ADMINISTRADOR
-                ? contaRepository.findAll(paginaLimitada)
-                : contaRepository.findByCorrentistaId(usuario.getId(), paginaLimitada);
-        model.addAttribute("contas", contas);
+        model.addAttribute("contas", resourceAuthorization.listarContasVisiveis(authentication, paginaLimitada));
         return "conta/list";
     }
 
@@ -71,15 +70,15 @@ public class ContaExtratoController {
     }
 
     @GetMapping("/{id}/extrato")
+    @PreAuthorize("@resourceAuthorization.canAccessConta(#p0, authentication)")
     public String extrato(@PathVariable Long id,
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd/MM/yyyy")
             LocalDate dataInicial,
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd/MM/yyyy")
             LocalDate dataFinal,
-            HttpSession session, Model model) {
+            Model model) {
         Conta conta = contaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Conta não encontrada."));
-        validarAcesso(conta, session);
 
         if (dataInicial == null && dataFinal == null) {
             YearMonth mesAtual = YearMonth.now();
@@ -117,15 +116,4 @@ public class ContaExtratoController {
         return "conta/extrato";
     }
 
-    private Correntista usuarioDaSessao(HttpSession session) {
-        return (Correntista) session.getAttribute("usuario");
-    }
-
-    private void validarAcesso(Conta conta, HttpSession session) {
-        Correntista usuario = usuarioDaSessao(session);
-        if (usuario.getPapel() != Papel.ADMINISTRADOR
-                && !conta.getCorrentista().getId().equals(usuario.getId())) {
-            throw new ResponseStatusException(FORBIDDEN, "Acesso negado.");
-        }
-    }
 }
