@@ -4,7 +4,7 @@
 >
 > Pontuação da etapa (Cronograma): UC23 + UC22 + UC24 + UC07 + UC08 + RNF 05 + RNF 07 + RNF 08 + RNF 09 = **100 pts** (+ UC09 opcional = **115 pts**)
 
-## Status: Em andamento — 70/100 pts obrigatórios + 15 opcionais
+## Status: Concluído — 100/100 pts obrigatórios + 15 opcionais
 
 | Item | Pts | Status | O que falta |
 | --- | --- | --- | --- |
@@ -12,14 +12,12 @@
 | RNF 05 (PRG) | 10 | Concluído | — |
 | RNF 07 (paginação) | 10 | Concluído | — |
 | RNF 09 (autorização) | 10 | Concluído | Autorização por rota e método usando Spring Security; checagens de propriedade dos recursos continuam nos serviços/controllers |
-| UC24 | 10 | Parcial | Falta ação em `CorrentistaController`/`CorrentistaService` para o admin bloquear/desbloquear (campo e leitura já existem) |
+| UC24 | 10 | Concluído | — |
 | RNF 08 (autenticação) | 10 | Concluído | Senhas novas e legadas usam BCrypt via `PasswordEncoder` e `AuthenticationManager` |
 | UC22 | 10 | Concluído | `CategoriaController`, service e template de listagem implementados |
 | UC23 | 10 | Concluído | Cadastro e edição de categorias implementados |
 | UC08 | 15 | Concluído | — |
 | UC09 (opcional) | 15 | Concluído | — |
-
-**Ordem sugerida para o que ainda está pendente:** UC24 (ação de bloqueio/desbloqueio, pouco esforço).
 
 ### Tarefas disponíveis no Kanban
 
@@ -187,11 +185,11 @@ As tarefas **#17, #18, #19, #25 e #26** não foram consideradas disponíveis por
 
 `10 pts`
 
-- [ ] Concluído — Responsável: Vinícius Ares (campo no model) / Athena22 (uso do campo) (parcial)
+- [x] Concluído — Responsável: Vinícius Ares (campo no model e conclusão do fluxo) / Athena22 (uso inicial do campo)
 
-> **Arquivos:** `Correntista.java` (campo `bloqueado`, commit `108ddbe`, Vinícius Ares), `CorrentistaService.java` (`autenticar` impede login de bloqueado) e `templates/correntista/list.html` (exibe o status, somente leitura) — ambos do commit `571b00f`, Athena22.
+> O administrador pode bloquear e desbloquear um correntista pela listagem. O `CorrentistaController` restringe essas ações a administradores, e o `CorrentistaService` salva o novo status.
 >
-> Falta: nenhuma ação em `CorrentistaController`/`CorrentistaService` para o administrador efetivamente bloquear/desbloquear — só existe a leitura do campo.
+> O Spring Security impede novos logins de correntistas bloqueados, e o `SessionAuthenticationFilter` invalida sessões ativas na próxima requisição.
 >
 > **Pré-condição**
 >
