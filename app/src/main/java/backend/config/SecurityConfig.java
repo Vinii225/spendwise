@@ -55,7 +55,10 @@ public class SecurityConfig {
                         .requestMatchers("/auth", "/auth/**", "/cadastro", "/cadastro/**",
                                 "/acesso-negado", "/css/**", "/js/**").permitAll()
                         .anyRequest().authenticated())
-                .formLogin(form -> form.loginPage("/auth").permitAll())
+                .formLogin(form -> form
+                        .loginPage("/auth")
+                        .loginProcessingUrl("/login")
+                        .permitAll())
                 .exceptionHandling(exception -> exception.accessDeniedPage("/acesso-negado"))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .addFilterBefore(sessionAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
