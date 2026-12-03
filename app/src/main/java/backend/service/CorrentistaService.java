@@ -2,6 +2,7 @@ package backend.service;
 
 import backend.model.Correntista;
 import backend.repository.CorrentistaRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import backend.dto.CorrentistaForm;
 import backend.model.Papel;
@@ -12,9 +13,13 @@ import org.springframework.data.domain.Pageable;
 public class CorrentistaService {
 
     private final CorrentistaRepository correntistaRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public CorrentistaService(CorrentistaRepository correntistaRepository) {
+    public CorrentistaService(CorrentistaRepository correntistaRepository, PasswordEncoder passwordEncoder) {
+
         this.correntistaRepository = correntistaRepository;
+        this.passwordEncoder = passwordEncoder;
+
     }
 
     public Page<Correntista> listarTodos(Pageable pageable) {
