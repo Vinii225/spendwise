@@ -1,5 +1,7 @@
 package backend.config;
 
+import backend.repository.CorrentistaRepository;
+import backend.security.BloqueadoAuthenticationFilter;
 import backend.service.CorrentistaUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -51,11 +53,15 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             AuthenticationProvider authenticationProvider,
-            SecurityContextRepository securityContextRepository) throws Exception {
+            SecurityContextRepository securityContextRepository,
+            CorrentistaRepository correntistaRepository) throws Exception {
         http
                 .authenticationProvider(authenticationProvider)
                 .securityContext(securityContext -> securityContext
                         .securityContextRepository(securityContextRepository))
+                .addFilterBefore(
+                        new BloqueadoAuthenticationFilter(correntistaRepository),
+                        org.springframework.security.web.access.intercept.AuthorizationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/contas/nova").hasRole("ADMINISTRADOR")
                         .requestMatchers(HttpMethod.POST, "/contas").hasRole("ADMINISTRADOR")
