@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orçamento anual | SpendWise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+<div th:replace="~{fragments/navigation :: navigation}"></div>
+<main class="mx-auto max-w-7xl px-6 py-10">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+        <p class="text-sm font-semibold text-cyan-700">Planejamento financeiro</p>
+        <h1 class="mt-1 text-3xl font-bold">Orçamento anual</h1>
+        <p class="mt-2 text-slate-500" th:text="|Valores agrupados por categoria em ${ano}|">Valores do ano</p>
+        </div>
+        <form th:action="@{/orcamento}" method="get" class="flex items-end gap-3">
+            <div>
+                <label for="ano" class="mb-1 block text-sm font-medium text-slate-700">Ano</label>
+                <select id="ano" name="ano" class="rounded-lg border border-slate-300 bg-white px-3 py-2.5">
+                    <option th:each="opcao : ${anosDisponiveis}"
+                            th:value="${opcao}"
+                            th:text="${opcao}"
+                            th:selected="${opcao == ano}">Ano</option>
+                </select>
+            </div>
+            <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2.5 font-semibold text-white hover:bg-slate-700">
+                Consultar
+            </button>
+        </form>
+    </div>
+
+    <div class="mt-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <table class="min-w-[1100px] w-full text-right text-sm">
+            <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-500">
+            <tr>
+                <th class="sticky left-0 bg-slate-100 px-5 py-3 text-left">Categoria</th>
+                <th th:each="mes : ${meses}" class="px-4 py-3" th:text="${mes}">Mês</th>
+                <th class="px-5 py-3">Total</th>
+            </tr>
+            </thead>
+            <tbody>
+            <th:block th:each="grupo : ${categoriasPorNatureza}">
+                <tr class="border-t border-slate-200 bg-slate-50">
+                    <th colspan="14" class="px-5 py-3 text-left text-xs font-bold uppercase tracking-wide text-slate-600"
+                        th:text="${grupo.key}">Natureza</th>
+                </tr>
+                <tr th:each="categoria : ${grupo.value}" class="border-t border-slate-100">
+                    <th class="sticky left-0 bg-white px-5 py-4 text-left font-medium"
+                        th:text="${categoria.categoriaNome}">Categoria</th>
+                    <td th:each="mes, iteracao : ${meses}" class="px-4 py-4 whitespace-nowrap"
+                        th:text="|R$ ${#numbers.formatDecimal(categoria.getValorMes(iteracao.index + 1), 1, 2, 'COMMA')}|">
+                        R$ 0,00
+                    </td>
+                    <td class="px-5 py-4 font-semibold whitespace-nowrap"
+                        th:text="|R$ ${#numbers.formatDecimal(categoria.total, 1, 2, 'COMMA')}|">
+                        R$ 0,00
+                    </td>
+                </tr>
+            </th:block>
+            </tbody>
+        </table>
+    </div>
+
+    <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm" aria-labelledby="grafico-titulo">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <p class="text-sm font-semibold text-cyan-700">Visualização</p>
+                <h2 id="grafico-titulo" class="mt-1 text-xl font-bold">Evolução mensal por categoria</h2>
+                <p class="mt-1 text-sm text-slate-500">Selecione as categorias que deseja comparar no ano consultado.</p>
+            </div>
+            <p id="grafico-erro" class="hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"></p>
+        </div>
+
+        <div id="categorias-grafico" class="mt-5 flex flex-wrap gap-2" aria-label="Categorias do gráfico"></div>
+        <div class="mt-6 h-[28rem]">
+            <canvas id="grafico-orcamento" aria-label="Gráfico de linhas do orçamento anual" role="img"></canvas>
+        </div>
+    </section>
+</main>
+<script th:inline="javascript">
+    const anoSelecionado = /*[[${ano}]]*/ 0;
+    const meses = /*[[${meses}]]*/ [];
+    const categoriasContainer = document.getElementById('categorias-grafico');
+    const mensagemErro = document.getElementById('grafico-erro');
+    let grafico;
+    let categorias = [];
+
+    function corCategoria(indice) {
+        return `hsl(${(indice * 137.5) % 360}, 68%, 42%)`;
+    }
+
+    function renderizarControles() {
+        categoriasContainer.replaceChildren();
+
+        categorias.forEach((categoria, indice) => {
+            const label = document.createElement('label');
+            label.className = 'inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = true;
+            checkbox.dataset.categoriaId = categoria.categoriaId;
+            checkbox.className = 'h-4 w-4 rounded border-slate-300';
+            checkbox.addEventListener('change', atualizarGrafico);
+
+            const marcador = document.createElement('span');
+            marcador.className = 'h-2.5 w-2.5 rounded-full';
+            marcador.style.backgroundColor = corCategoria(indice);
+
+            const texto = document.createElement('span');
+            texto.textContent = categoria.categoriaNome;
+
+            label.append(checkbox, marcador, texto);
+            categoriasContainer.appendChild(label);
+        });
+    }
+
+    function atualizarGrafico() {
+        const selecionadas = new Set(
+            [...categoriasContainer.querySelectorAll('input:checked')]
+                .map(checkbox => Number(checkbox.dataset.categoriaId))
+        );
+
+        const datasets = categorias
+            .map((categoria, indice) => ({categoria, indice}))
+            .filter(({categoria}) => selecionadas.has(categoria.categoriaId))
+            .map(({categoria, indice}) => ({
+                label: categoria.categoriaNome,
+                data: categoria.valoresMensais,
+                borderColor: corCategoria(indice),
+                backgroundColor: corCategoria(indice),
+                borderWidth: 2,
+                pointRadius: 3,
+                tension: 0.25
+            }));
+
+        if (grafico) {
+            grafico.destroy();
+        }
+
+        grafico = new Chart(document.getElementById('grafico-orcamento'), {
+            type: 'line',
+            data: {labels: meses, datasets},
+            options: {
+                maintainAspectRatio: false,
+                interaction: {mode: 'index', intersect: false},
+                plugins: {
+                    legend: {display: false},
+                    tooltip: {callbacks: {label: contexto => ` R$ ${contexto.parsed.y.toFixed(2).replace('.', ',')}`}}
+                },
+                scales: {
+                    y: {beginAtZero: true, ticks: {callback: valor => `R$ ${valor}`}},
+                    x: {grid: {display: false}}
+                }
+            }
+        });
+    }
+
+    async function carregarGrafico() {
+        try {
+            const resposta = await fetch(`/api/orcamento?ano=${anoSelecionado}`);
+            if (!resposta.ok) {
+                throw new Error('Não foi possível consultar os dados do gráfico.');
+            }
+
+            categorias = await resposta.json();
+            renderizarControles();
+            atualizarGrafico();
+        } catch (erro) {
+            mensagemErro.textContent = erro.message;
+            mensagemErro.classList.remove('hidden');
+        }
+    }
+
+    carregarGrafico();
+</script>
+</body>
+</html>
