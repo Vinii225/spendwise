@@ -8,6 +8,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -37,8 +40,11 @@ public class AuthController {
     }
 
     @GetMapping
-    public String login(Model model) {
+    public String login(@RequestParam(required = false) String bloqueado, Model model) {
         model.addAttribute("loginForm", new Correntista());
+        if (bloqueado != null) {
+            model.addAttribute("erro", "Esta conta está bloqueada. Entre em contato com um administrador.");
+        }
 
         return "auth/login";
     }
@@ -59,6 +65,13 @@ public class AuthController {
                             form.getSenha()
                     )
             );
+        } catch (DisabledException | LockedException exception) {
+            redirectAttributes.addFlashAttribute(
+                    "erro",
+                    "Esta conta está bloqueada. Entre em contato com um administrador."
+            );
+
+            return "redirect:/auth";
         } catch (AuthenticationException exception) {
             redirectAttributes.addFlashAttribute(
                     "erro",
