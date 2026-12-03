@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contas | SpendWise</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
 <div th:replace="~{fragments/navigation :: navigation}"></div>
 <main class="mx-auto max-w-6xl px-6 py-10">
     <div class="flex flex-wrap items-end justify-between gap-4">
-        <div><p class="text-sm font-semibold text-cyan-700">Visão financeira</p><h1 class="mt-1 text-3xl font-bold">Contas</h1><p class="mt-2 text-slate-500">Escolha uma conta para consultar o extrato.</p></div>
+        <div><p class="text-sm font-semibold uppercase tracking-wide text-cyan-700">Visão financeira</p><h1 class="mt-1 text-3xl font-bold tracking-tight">Contas</h1><p class="mt-2 text-slate-500">Escolha uma conta para consultar o extrato.</p></div>
         <a th:if="${session.usuario != null and session.usuario.papel.name() == 'ADMINISTRADOR'}"
            th:href="@{/contas/nova}" class="rounded-lg bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cyan-700">Nova conta</a>
     </div>

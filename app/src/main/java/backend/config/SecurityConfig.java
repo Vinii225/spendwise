@@ -2,21 +2,21 @@ package backend.config;
 
 import backend.repository.CorrentistaRepository;
 import backend.service.CorrentistaUserDetailsService;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableMethodSecurity
@@ -57,7 +57,10 @@ public class SecurityConfig {
                         .requestMatchers("/auth", "/auth/**", "/cadastro", "/cadastro/**",
                                 "/acesso-negado", "/css/**", "/js/**").permitAll()
                         .anyRequest().authenticated())
-                .formLogin(form -> form.disable())
+                .formLogin(form -> form
+                        .loginPage("/auth")
+                        .loginProcessingUrl("/login")
+                        .permitAll())
                 .exceptionHandling(exception -> exception.accessDeniedPage("/acesso-negado"))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .securityContext(context -> context.securityContextRepository(securityContextRepository))

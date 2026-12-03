@@ -5,30 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SpendWise | Início</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
     <div th:replace="~{fragments/navigation :: navigation}"></div>
-    <main class="mx-auto max-w-6xl px-6 py-12">
-        <section class="rounded-2xl bg-slate-900 px-8 py-10 text-white shadow-sm">
-            <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-cyan-300">Controle financeiro</p>
-            <h1 class="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Organize suas contas em um só lugar.</h1>
-            <p class="mt-4 max-w-xl text-slate-300">Consulte contas, acompanhe transações e acesse seus extratos sem precisar decorar endereços.</p>
+    <main class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12">
+        <section class="relative overflow-hidden rounded-3xl bg-slate-900 px-6 py-10 text-white shadow-xl shadow-slate-200 sm:px-10 sm:py-14">
+            <div class="relative z-10 max-w-2xl">
+                <p class="mb-4 text-sm font-semibold uppercase tracking-[0.22em] text-cyan-300">Controle financeiro</p>
+                <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">Clareza para cuidar melhor do seu dinheiro.</h1>
+                <p class="mt-5 max-w-xl text-base leading-7 text-slate-300">Acompanhe contas, transações e orçamento anual em um só lugar, com uma visão simples do que entra e do que sai.</p>
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a th:href="@{/contas}" class="rounded-xl bg-cyan-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-950/20 hover:-translate-y-0.5 hover:bg-cyan-300">Ver minhas contas</a>
+                    <a th:href="@{/orcamento}" class="rounded-xl border border-slate-600 px-5 py-3 text-sm font-bold text-white hover:border-slate-400 hover:bg-slate-800">Consultar orçamento</a>
+                </div>
+            </div>
+            <div class="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl"></div>
+            <div class="absolute -bottom-32 right-24 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl"></div>
         </section>
 
-        <section class="mt-8 grid gap-5 md:grid-cols-2">
-            <a th:href="@{/contas}" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-400">
-                <p class="text-sm font-semibold text-cyan-700">Consulta</p>
-                <h2 class="mt-2 text-xl font-bold">Contas e extratos</h2>
+        <section class="mt-8 grid gap-4 sm:grid-cols-3">
+            <a th:href="@{/contas}" class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:-translate-y-1 hover:border-cyan-300 hover:shadow-md">
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-lg font-bold text-cyan-700">01</span>
+                <h2 class="mt-5 text-lg font-bold">Contas e extratos</h2>
                 <p class="mt-2 text-sm leading-6 text-slate-600">Veja suas contas e abra o extrato de cada uma.</p>
-                <span class="mt-5 inline-block text-sm font-semibold text-slate-900">Acessar contas →</span>
+                <span class="mt-5 inline-block text-sm font-bold text-cyan-700 group-hover:text-cyan-900">Acessar contas →</span>
+            </a>
+            <a th:href="@{/orcamento}" class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:-translate-y-1 hover:border-cyan-300 hover:shadow-md">
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-lg font-bold text-violet-700">02</span>
+                <h2 class="mt-5 text-lg font-bold">Orçamento anual</h2>
+                <p class="mt-2 text-sm leading-6 text-slate-600">Compare categorias e acompanhe a evolução mês a mês.</p>
+                <span class="mt-5 inline-block text-sm font-bold text-violet-700 group-hover:text-violet-900">Ver orçamento →</span>
             </a>
             <a th:if="${session.usuario != null and session.usuario.papel.name() == 'ADMINISTRADOR'}"
-               th:href="@{/contas/nova}"
-               class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-400">
-                <p class="text-sm font-semibold text-cyan-700">Administração</p>
-                <h2 class="mt-2 text-xl font-bold">Cadastrar conta</h2>
-                <p class="mt-2 text-sm leading-6 text-slate-600">Crie uma nova conta e associe-a a um correntista.</p>
-                <span class="mt-5 inline-block text-sm font-semibold text-slate-900">Nova conta →</span>
+               th:href="@{/categorias}"
+               class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:-translate-y-1 hover:border-cyan-300 hover:shadow-md">
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-lg font-bold text-amber-700">03</span>
+                <h2 class="mt-5 text-lg font-bold">Área administrativa</h2>
+                <p class="mt-2 text-sm leading-6 text-slate-600">Gerencie categorias, contas e correntistas do sistema.</p>
+                <span class="mt-5 inline-block text-sm font-bold text-amber-700 group-hover:text-amber-900">Gerenciar dados →</span>
             </a>
         </section>
     </main>

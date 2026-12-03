@@ -1,26 +1,45 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <body>
-<header th:fragment="navigation" class="border-b border-slate-200 bg-white">
-    <nav class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-        <a th:href="@{/}" class="text-xl font-bold tracking-tight text-slate-900">SpendWise</a>
-        <div class="flex flex-wrap items-center gap-2 text-sm font-medium">
-            <a th:href="@{/}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Início</a>
-            <a th:href="@{/contas}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Contas</a>
+<header th:fragment="navigation" class="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-6">
+        <a th:href="@{/}" class="flex items-center gap-3" aria-label="SpendWise, início">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-sm font-black tracking-tight text-cyan-300 shadow-sm">SW</span>
+            <span class="text-lg font-bold tracking-tight text-slate-900">SpendWise</span>
+        </a>
+
+        <div class="hidden items-center gap-1 text-sm font-semibold md:flex">
+            <a th:href="@{/}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900">Início</a>
+            <a th:href="@{/contas}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900">Contas</a>
+            <a th:href="@{/orcamento}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900">Orçamento</a>
             <a th:if="${session.usuario != null and session.usuario.papel.name() == 'ADMINISTRADOR'}"
-               th:href="@{/contas/nova}"
-               class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Nova conta</a>
-            <a th:href="@{/orcamento}"
-               class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Orçamento anual</a>
+               th:href="@{/correntistas}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900">Correntistas</a>
             <a th:if="${session.usuario != null and session.usuario.papel.name() == 'ADMINISTRADOR'}"
-               th:href="@{/correntistas}"
-               class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Correntistas</a>
-            <a th:if="${session.usuario != null and session.usuario.papel.name() == 'ADMINISTRADOR'}"
-               th:href="@{/categorias}"
-               class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Categorias</a>
-            <a th:href="@{/auth/logout}"
-               class="rounded-lg bg-slate-900 px-3 py-2 text-white hover:bg-slate-700">Sair</a>
+               th:href="@{/categorias}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900">Categorias</a>
         </div>
+
+        <div class="hidden items-center gap-3 md:flex">
+            <span th:if="${session.usuario != null}" class="hidden text-right lg:block">
+                <span class="block text-xs font-medium text-slate-400">Olá,</span>
+                <span class="block max-w-32 truncate text-sm font-semibold text-slate-700" th:text="${session.usuario.nome}">Usuário</span>
+            </span>
+            <a th:href="@{/auth/logout}" class="rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:-translate-y-px hover:bg-slate-700">Sair</a>
+        </div>
+
+        <details class="relative md:hidden">
+            <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50" aria-label="Abrir menu">
+                <span class="space-y-1" aria-hidden="true"><span class="block h-0.5 w-5 bg-slate-700"></span><span class="block h-0.5 w-5 bg-slate-700"></span><span class="block h-0.5 w-5 bg-slate-700"></span></span>
+            </summary>
+            <div class="absolute right-0 mt-3 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                <a th:href="@{/}" class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Início</a>
+                <a th:href="@{/contas}" class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Contas</a>
+                <a th:href="@{/orcamento}" class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Orçamento anual</a>
+                <a th:if="${session.usuario != null and session.usuario.papel.name() == 'ADMINISTRADOR'}" th:href="@{/correntistas}" class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Correntistas</a>
+                <a th:if="${session.usuario != null and session.usuario.papel.name() == 'ADMINISTRADOR'}" th:href="@{/categorias}" class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Categorias</a>
+                <div class="my-2 border-t border-slate-100"></div>
+                <a th:href="@{/auth/logout}" class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50">Sair</a>
+            </div>
+        </details>
     </nav>
 </header>
 </body>
