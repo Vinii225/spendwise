@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorias | SpendWise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+<div th:replace="~{fragments/navigation :: navigation}"></div>
+<main class="mx-auto max-w-6xl px-6 py-10">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <p class="text-sm font-semibold text-cyan-700">Administração</p>
+            <h1 class="mt-1 text-3xl font-bold">Categorias</h1>
+            <p class="mt-2 text-sm text-slate-500">Gerencie as categorias disponíveis nas transações.</p>
+        </div>
+        <a th:href="@{/categorias/nova}"
+           class="rounded-lg bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cyan-700">
+            Nova categoria
+        </a>
+    </div>
+
+    <p th:if="${sucesso}" th:text="${sucesso}"
+       class="mt-6 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700"></p>
+
+    <div th:if="${#lists.isEmpty(categorias)}"
+         class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+        <p class="text-lg font-semibold">Nenhuma categoria cadastrada</p>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(categorias)}"
+         class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <table class="min-w-full text-left text-sm">
+            <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-500">
+            <tr>
+                <th class="px-5 py-3">Nome</th>
+                <th class="px-5 py-3">Natureza</th>
+                <th class="px-5 py-3">Ordem</th>
+                <th class="px-5 py-3">Status</th>
+                <th class="px-5 py-3 text-right">Ações</th>
+            </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+            <tr th:each="categoria : ${categorias}" class="hover:bg-slate-50">
+                <td class="px-5 py-4 font-medium" th:text="${categoria.nome}"></td>
+                <td class="px-5 py-4 text-slate-600" th:text="${categoria.natureza}"></td>
+                <td class="px-5 py-4 text-slate-600" th:text="${categoria.ordem}"></td>
+                <td class="px-5 py-4">
+                    <span th:text="${categoria.ativo ? 'Ativa' : 'Inativa'}"
+                          th:class="${categoria.ativo ? 'rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700' : 'rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600'}"></span>
+                </td>
+                <td class="px-5 py-4 text-right">
+                    <a th:href="@{/categorias/{id}/editar(id=${categoria.id})}"
+                       class="font-semibold text-cyan-700 hover:text-cyan-900">Editar</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

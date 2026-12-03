@@ -4,22 +4,22 @@
 >
 > Pontuação da etapa (Cronograma): UC23 + UC22 + UC24 + UC07 + UC08 + RNF 05 + RNF 07 + RNF 08 + RNF 09 = **100 pts** (+ UC09 opcional = **115 pts**)
 
-## Status: Em andamento — ~50/100 pts obrigatórios + 15 opcionais
+## Status: Em andamento — ~90/100 pts obrigatórios + 15 opcionais
 
 | Item | Pts | Status | O que falta |
 | --- | --- | --- | --- |
 | UC07 | 15 | Concluído | — |
 | RNF 05 (PRG) | 10 | Concluído | — |
 | RNF 07 (paginação) | 10 | Concluído | — |
-| RNF 09 (autorização) | 10 | Parcial | Migrar checagem manual (`AuthInterceptor`/`validarAcesso`) para Spring Security; `SecurityConfig` hoje libera `anyRequest().permitAll()` e desabilita CSRF |
+| RNF 09 (autorização) | 10 | Concluído | — |
 | UC24 | 10 | Parcial | Falta ação em `CorrentistaController`/`CorrentistaService` para o admin bloquear/desbloquear (campo e leitura já existem) |
-| RNF 08 (autenticação) | 10 | Não implementado | Aplicar hash (ex. BCrypt) em `CorrentistaService.autenticar` e no cadastro — hoje compara senha em texto puro |
-| UC22 | 10 | Não implementado | Criar `CategoriaController` + service + template de listagem (entidade/repository já existem) |
-| UC23 | 10 | Não implementado | Criar `CategoriaController` + service + template de cadastro/edição |
+| RNF 08 (autenticação) | 10 | Concluído | — |
+| UC22 | 10 | Concluído | — |
+| UC23 | 10 | Concluído | — |
 | UC08 | 15 | Concluído | — |
 | UC09 (opcional) | 15 | Concluído | — |
 
-**Ordem sugerida para o que ainda está pendente:** UC22 → UC23 (mesma base, desbloqueia CRUD de categoria) → UC24 (ação de bloqueio, pouco esforço) → RNF 08 (hash de senha, pouco esforço, risco de segurança) → RNF 09 (migração para Spring Security).
+**O que ainda está pendente:** UC24 (ação de bloqueio/desbloqueio de correntista).
 
 ### Tarefas disponíveis no Kanban
 
@@ -128,9 +128,9 @@ As tarefas **#17, #18, #19, #25 e #26** não foram consideradas disponíveis por
 
 `10 pts`
 
-- [ ] Concluído — Responsável: ____________
+- [x] Concluído — Responsável: Athena22
 
-> **Arquivos:** parcial — `Categoria.java` (entidade) e `CategoriaRepository.java` existem, mas não há `CategoriaController`, service nem template.
+> **Arquivos:** `CategoriaController.java`, `CategoriaService.java`, `CategoriaRepository.java`, `CategoriaForm.java`, `templates/categoria/list.html` e `templates/fragments/navigation.html`.
 >
 > **Pré-condição**
 >
@@ -152,9 +152,9 @@ As tarefas **#17, #18, #19, #25 e #26** não foram consideradas disponíveis por
 
 `10 pts`
 
-- [ ] Concluído — Responsável: ____________
+- [x] Concluído — Responsável: Athena22
 
-> **Arquivos:** parcial — mesma base do UC22 (`Categoria.java`, `CategoriaRepository.java`); nenhum controller/service/template de categoria implementado.
+> **Arquivos:** `CategoriaController.java`, `CategoriaService.java`, `CategoriaForm.java`, `templates/categoria/form.html` e `CategoriaControllerTest.java`. Categorias podem ser criadas, editadas, ativadas e desativadas; categorias inativas não aparecem em novas transações.
 >
 > **Pré-condição**
 >
@@ -212,8 +212,8 @@ As tarefas **#17, #18, #19, #25 e #26** não foram consideradas disponíveis por
 
 - **RNF 05 (PRG):** implementado — todo POST bem-sucedido devolve `redirect:` (ver `AuthController`, `CadastroController`, `ContaController`, `CorrentistaController`, `TransacaoCriacaoController`, `TransacaoController`, `ComentarioCrudController`).
 - **RNF 07 (paginação):** implementado — `ContaExtratoController.listarContas` e `CorrentistaController.listar` usam `Pageable`, refletindo no banco; testado em `PaginationTest.java`.
-- **RNF 08 (autenticação):** não implementado — `CorrentistaService.autenticar` compara a senha em texto puro (`correntista.getSenha().equals(senha)`, sem hash). A coluna já é `varchar(255)` pra comportar um hash, mas nenhum algoritmo (BCrypt etc.) é aplicado nem no cadastro nem no login.
-- **RNF 09 (autorização):** parcial — o controle de acesso funciona (via `AuthInterceptor` + checagens `validarAcesso` nos controllers de conta/transação/comentário), mas não usa o Spring Security pra isso: `SecurityConfig.java` libera `anyRequest().permitAll()` e desabilita CSRF, então toda a autorização é manual, fora do filtro de segurança.
+- **RNF 08 (autenticação):** implementado — `CorrentistaService` usa `BCryptPasswordEncoder` no cadastro e `PasswordEncoder.matches` no login. A migração Flyway Java `V6__hash_senhas_com_bcrypt` converte senhas antigas já persistidas.
+- **RNF 09 (autorização):** implementado — `SecurityConfig` protege todas as rotas, restringe `/correntistas/**` e `/categorias/**` a `ROLE_ADMINISTRADOR`, redireciona usuários não autenticados ao login e encaminha acessos proibidos para a página customizada `paginas/acessoNegado.html`. O antigo `AuthInterceptor` foi removido; as validações locais restantes protegem a propriedade de contas e transações.
 
 ## DevOps
 

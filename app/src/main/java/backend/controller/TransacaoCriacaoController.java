@@ -9,6 +9,7 @@ import backend.repository.CategoriaRepository;
 import backend.repository.ContaRepository;
 import backend.service.TransacaoService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Controller
@@ -65,7 +65,8 @@ public class TransacaoCriacaoController {
     private void prepararFormulario(Model model, Conta conta) {
         model.addAttribute("conta", conta);
         model.addAttribute("transacaoForm", new TransacaoForm());
-        model.addAttribute("categorias", categoriaRepository.findAll());
+        model.addAttribute("categorias",
+                categoriaRepository.findByAtivoTrueOrderByNaturezaAscOrdemAscNomeAsc());
         model.addAttribute("movimentos", Movimento.values());
     }
 
@@ -79,7 +80,7 @@ public class TransacaoCriacaoController {
         if (usuario.isBloqueado()
                 || (usuario.getPapel() != Papel.ADMINISTRADOR
                 && !conta.getCorrentista().getId().equals(usuario.getId()))) {
-            throw new ResponseStatusException(FORBIDDEN, "Acesso negado.");
+            throw new AccessDeniedException("Acesso negado.");
         }
     }
 }

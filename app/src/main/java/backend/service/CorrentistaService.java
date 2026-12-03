@@ -7,14 +7,20 @@ import backend.dto.CorrentistaForm;
 import backend.model.Papel;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 public class CorrentistaService {
 
     private final CorrentistaRepository correntistaRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final String senhaInexistente;
 
-    public CorrentistaService(CorrentistaRepository correntistaRepository) {
+    public CorrentistaService(CorrentistaRepository correntistaRepository,
+            PasswordEncoder passwordEncoder) {
         this.correntistaRepository = correntistaRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.senhaInexistente = passwordEncoder.encode("senha-inexistente");
     }
 
     public Page<Correntista> listarTodos(Pageable pageable) {
@@ -30,7 +36,7 @@ public class CorrentistaService {
 
         correntista.setNome(form.getNome());
         correntista.setLogin(form.getLogin());
-        correntista.setSenha(form.getSenha());
+        correntista.setSenha(passwordEncoder.encode(form.getSenha()));
 
         correntista.setPapel(Papel.CORRENTISTA);
         correntista.setBloqueado(false);
@@ -45,10 +51,11 @@ public class CorrentistaService {
                 .orElse(null);
 
         if (correntista == null) {
+            passwordEncoder.matches(senha, senhaInexistente);
             return null;
         }
 
-        if (!correntista.getSenha().equals(senha)) {
+        if (!passwordEncoder.matches(senha, correntista.getSenha())) {
             return null;
         }
 

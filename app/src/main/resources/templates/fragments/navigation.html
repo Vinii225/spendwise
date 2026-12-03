@@ -14,6 +14,9 @@
             <a th:if="${session.usuario != null and session.usuario.papel.name() == 'ADMINISTRADOR'}"
                th:href="@{/correntistas}"
                class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Correntistas</a>
+            <a th:if="${session.usuario != null and session.usuario.papel.name() == 'ADMINISTRADOR'}"
+               th:href="@{/categorias}"
+               class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Categorias</a>
             <a th:href="@{/auth/logout}"
                class="rounded-lg bg-slate-900 px-3 py-2 text-white hover:bg-slate-700">Sair</a>
         </div>
