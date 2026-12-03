@@ -35,7 +35,7 @@ public class CorrentistaService {
 
         correntista.setNome(form.getNome());
         correntista.setLogin(form.getLogin());
-        correntista.setSenha(form.getSenha());
+        correntista.setSenha(passwordEncoder.encode(form.getSenha()));
 
         correntista.setPapel(Papel.CORRENTISTA);
         correntista.setBloqueado(false);
@@ -53,7 +53,7 @@ public class CorrentistaService {
             return null;
         }
 
-        if (!correntista.getSenha().equals(senha)) {
+        if (!passwordEncoder.matches(senha, correntista.getSenha())) {
             return null;
         }
 

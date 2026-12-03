@@ -14,9 +14,14 @@ public class CorrentistaUserDetails implements UserDetails {
 
     public CorrentistaUserDetails(Correntista correntista) {
         this.correntista = correntista;
-        this.encodedPassword = correntista.getSenha().startsWith("{bcrypt}")
-                ? correntista.getSenha()
-                : "{noop}" + correntista.getSenha();
+        this.encodedPassword = senhaComIdDoAlgoritmo(correntista.getSenha());
+    }
+
+    private String senhaComIdDoAlgoritmo(String senha) {
+        if (senha == null || senha.startsWith("{")) {
+            return senha;
+        }
+        return senha.startsWith("$2") ? "{bcrypt}" + senha : "{noop}" + senha;
     }
 
     public Correntista getCorrentista() {

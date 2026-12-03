@@ -5,6 +5,7 @@ import backend.model.Categoria;
 import backend.model.NaturezaCategoria;
 import backend.service.CategoriaService;
 import org.springframework.stereotype.Controller;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -24,12 +25,14 @@ public class CategoriaController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String listar(Model model) {
         model.addAttribute("categorias", categoriaService.listarTodas());
         return "categoria/list";
     }
 
     @GetMapping("/nova")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String formularioCriacao(Model model) {
         model.addAttribute("categoriaForm", new CategoriaForm());
         prepararFormulario(model, null);
@@ -37,6 +40,7 @@ public class CategoriaController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String criar(@ModelAttribute("categoriaForm") CategoriaForm form, Model model,
             RedirectAttributes redirectAttributes) {
         try {
@@ -51,6 +55,7 @@ public class CategoriaController {
     }
 
     @GetMapping("/{id}/editar")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String formularioEdicao(@PathVariable Long id, Model model) {
         Categoria categoria = categoriaService.buscarPorId(id);
         CategoriaForm form = new CategoriaForm();
@@ -65,6 +70,7 @@ public class CategoriaController {
     }
 
     @PostMapping("/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String editar(@PathVariable Long id,
             @ModelAttribute("categoriaForm") CategoriaForm form, Model model,
             RedirectAttributes redirectAttributes) {

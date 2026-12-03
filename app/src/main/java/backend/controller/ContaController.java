@@ -1,6 +1,7 @@
 package backend.controller;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -26,6 +27,7 @@ public class ContaController {
     }
 
     @GetMapping("/nova")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String form(Model model) {
         model.addAttribute("contaForm", new ContaForm());
         adicionarListas(model);
@@ -33,6 +35,7 @@ public class ContaController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String criar(@ModelAttribute("contaForm") ContaForm form, Model model,
             RedirectAttributes redirectAttributes) {
         try {

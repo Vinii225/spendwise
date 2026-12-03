@@ -1,6 +1,7 @@
 package backend.config;
 
 import backend.model.Correntista;
+import backend.model.CorrentistaUserDetails;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,13 +28,11 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
             Object usuarioDaSessao = session == null ? null : session.getAttribute("usuario");
 
             if (usuarioDaSessao instanceof Correntista usuario && !usuario.isBloqueado()) {
-                String principal = usuario.getLogin() != null
-                        ? usuario.getLogin()
-                        : "usuario-" + usuario.getId();
+                var userDetails = new CorrentistaUserDetails(usuario);
                 var authorities = List.of(
                         new SimpleGrantedAuthority("ROLE_" + usuario.getPapel().name()));
                 var authentication = new UsernamePasswordAuthenticationToken(
-                        principal, null, authorities);
+                        userDetails, null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         }
