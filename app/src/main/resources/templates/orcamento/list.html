@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orçamento anual | SpendWise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+<div th:replace="~{fragments/navigation :: navigation}"></div>
+<main class="mx-auto max-w-7xl px-6 py-10">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+        <p class="text-sm font-semibold text-cyan-700">Planejamento financeiro</p>
+        <h1 class="mt-1 text-3xl font-bold">Orçamento anual</h1>
+        <p class="mt-2 text-slate-500" th:text="|Valores agrupados por categoria em ${ano}|">Valores do ano</p>
+        </div>
+        <form th:action="@{/orcamento}" method="get" class="flex items-end gap-3">
+            <div>
+                <label for="ano" class="mb-1 block text-sm font-medium text-slate-700">Ano</label>
+                <select id="ano" name="ano" class="rounded-lg border border-slate-300 bg-white px-3 py-2.5">
+                    <option th:each="opcao : ${anosDisponiveis}"
+                            th:value="${opcao}"
+                            th:text="${opcao}"
+                            th:selected="${opcao == ano}">Ano</option>
+                </select>
+            </div>
+            <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2.5 font-semibold text-white hover:bg-slate-700">
+                Consultar
+            </button>
+        </form>
+    </div>
+
+    <div class="mt-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <table class="min-w-[1100px] w-full text-right text-sm">
+            <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-500">
+            <tr>
+                <th class="sticky left-0 bg-slate-100 px-5 py-3 text-left">Categoria</th>
+                <th th:each="mes : ${meses}" class="px-4 py-3" th:text="${mes}">Mês</th>
+                <th class="px-5 py-3">Total</th>
+            </tr>
+            </thead>
+            <tbody>
+            <th:block th:each="grupo : ${categoriasPorNatureza}">
+                <tr class="border-t border-slate-200 bg-slate-50">
+                    <th colspan="14" class="px-5 py-3 text-left text-xs font-bold uppercase tracking-wide text-slate-600"
+                        th:text="${grupo.key}">Natureza</th>
+                </tr>
+                <tr th:each="categoria : ${grupo.value}" class="border-t border-slate-100">
+                    <th class="sticky left-0 bg-white px-5 py-4 text-left font-medium"
+                        th:text="${categoria.categoriaNome}">Categoria</th>
+                    <td th:each="mes, iteracao : ${meses}" class="px-4 py-4 whitespace-nowrap"
+                        th:text="|R$ ${#numbers.formatDecimal(categoria.getValorMes(iteracao.index + 1), 1, 2, 'COMMA')}|">
+                        R$ 0,00
+                    </td>
+                    <td class="px-5 py-4 font-semibold whitespace-nowrap"
+                        th:text="|R$ ${#numbers.formatDecimal(categoria.total, 1, 2, 'COMMA')}|">
+                        R$ 0,00
+                    </td>
+                </tr>
+            </th:block>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
