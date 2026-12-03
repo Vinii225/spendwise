@@ -9,6 +9,8 @@
             <a th:href="@{/contas}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Contas</a>
             <a th:href="@{/contas/nova}"
                class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Nova conta</a>
+            <a th:href="@{/orcamento}"
+               class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Orçamento anual</a>
             <a th:if="${session.usuario != null and session.usuario.papel.name() == 'ADMINISTRADOR'}"
                th:href="@{/correntistas}"
                class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Correntistas</a>
