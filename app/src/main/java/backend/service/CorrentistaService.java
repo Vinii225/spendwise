@@ -64,4 +64,27 @@ public class CorrentistaService {
         return correntista;
     }
 
+    public void bloquear(Long id) {
+        atualizarBloqueio(id, true);
+    }
+
+    public void desbloquear(Long id) {
+        atualizarBloqueio(id, false);
+    }
+
+    private void atualizarBloqueio(Long id, boolean bloqueado) {
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException("Correntista inválido.");
+        }
+
+        Correntista correntista = correntistaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Correntista não encontrado."));
+        if (correntista.getPapel() != Papel.CORRENTISTA) {
+            throw new IllegalArgumentException("Somente correntistas podem ser bloqueados.");
+        }
+
+        correntista.setBloqueado(bloqueado);
+        correntistaRepository.save(correntista);
+    }
+
 }
