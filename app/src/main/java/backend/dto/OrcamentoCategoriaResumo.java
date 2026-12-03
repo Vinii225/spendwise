@@ -3,6 +3,7 @@ package backend.dto;
 import backend.model.NaturezaCategoria;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 
 public class OrcamentoCategoriaResumo {
 
@@ -13,19 +14,13 @@ public class OrcamentoCategoriaResumo {
     private final BigDecimal[] valoresMensais;
 
     public OrcamentoCategoriaResumo(Long categoriaId, String categoriaNome,
-            NaturezaCategoria natureza, Integer ordem,
-            BigDecimal janeiro, BigDecimal fevereiro, BigDecimal marco,
-            BigDecimal abril, BigDecimal maio, BigDecimal junho,
-            BigDecimal julho, BigDecimal agosto, BigDecimal setembro,
-            BigDecimal outubro, BigDecimal novembro, BigDecimal dezembro) {
+            NaturezaCategoria natureza, Integer ordem) {
         this.categoriaId = categoriaId;
         this.categoriaNome = categoriaNome;
         this.natureza = natureza;
         this.ordem = ordem;
-        this.valoresMensais = new BigDecimal[]{
-                janeiro, fevereiro, marco, abril, maio, junho,
-                julho, agosto, setembro, outubro, novembro, dezembro
-        };
+        this.valoresMensais = new BigDecimal[12];
+        Arrays.fill(this.valoresMensais, BigDecimal.ZERO);
     }
 
     public Long getCategoriaId() {
@@ -44,10 +39,13 @@ public class OrcamentoCategoriaResumo {
         return ordem;
     }
 
+    public void adicionarValorMes(int mes, BigDecimal valor) {
+        validarMes(mes);
+        valoresMensais[mes - 1] = valor == null ? BigDecimal.ZERO : valor;
+    }
+
     public BigDecimal getValorMes(int mes) {
-        if (mes < 1 || mes > 12) {
-            throw new IllegalArgumentException("O mês deve estar entre 1 e 12.");
-        }
+        validarMes(mes);
         return valoresMensais[mes - 1];
     }
 
@@ -57,5 +55,11 @@ public class OrcamentoCategoriaResumo {
             total = total.add(valor);
         }
         return total;
+    }
+
+    private void validarMes(int mes) {
+        if (mes < 1 || mes > 12) {
+            throw new IllegalArgumentException("O mês deve estar entre 1 e 12.");
+        }
     }
 }
