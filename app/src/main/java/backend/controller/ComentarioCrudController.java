@@ -8,7 +8,6 @@ import backend.model.Transacao;
 import backend.repository.TransacaoRepository;
 import backend.service.ComentarioService;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -108,7 +108,7 @@ public class ComentarioCrudController {
         if (usuario.isBloqueado()
                 || (usuario.getPapel() != Papel.ADMINISTRADOR
                 && !transacao.getConta().getCorrentista().getId().equals(usuario.getId()))) {
-            throw new AccessDeniedException("Acesso negado.");
+            throw new ResponseStatusException(FORBIDDEN, "Acesso negado.");
         }
     }
 }

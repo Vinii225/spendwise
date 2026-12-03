@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 
 @Controller
@@ -26,6 +27,7 @@ public class CorrentistaController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String listar(@PageableDefault(size = 9, sort = "id") Pageable pageable, Model model) {
         Pageable paginaLimitada = limitarPagina(pageable);
         model.addAttribute("correntistas", correntistaService.listarTodos(paginaLimitada));
@@ -38,12 +40,14 @@ public class CorrentistaController {
     }
 
     @GetMapping("/nova")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String form(Model model) {
         model.addAttribute("correntistaForm", new CorrentistaForm());
         return "correntista/form";
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public String criar(
             @ModelAttribute("correntistaForm") CorrentistaForm form, Model model,
             RedirectAttributes redirectAttributes) {

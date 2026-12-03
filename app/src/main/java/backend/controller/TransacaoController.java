@@ -1,7 +1,6 @@
 package backend.controller;
 
 import org.springframework.stereotype.Controller;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -18,8 +17,9 @@ import backend.model.Transacao;
 import backend.repository.CategoriaRepository;
 import backend.service.TransacaoService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
+import static org.springframework.http.HttpStatus.FORBIDDEN;
 
 @Controller
 @RequestMapping("/transacoes")
@@ -47,7 +47,7 @@ public class TransacaoController {
 
         model.addAttribute("transacaoForm", form);
         model.addAttribute("transacao", transacao);
-        adicionarListas(model, transacao);
+        adicionarListas(model);
         return "transacao/form";
     }
 
@@ -64,19 +64,13 @@ public class TransacaoController {
         } catch (IllegalArgumentException e) {
             model.addAttribute("erro", e.getMessage());
             model.addAttribute("transacao", transacaoService.buscarPorId(id));
-            adicionarListas(model, transacaoService.buscarPorId(id));
+            adicionarListas(model);
             return "transacao/form";
         }
     }
 
-    private void adicionarListas(Model model, Transacao transacao) {
-        var categorias = new ArrayList<>(
-                categoriaRepository.findByAtivoTrueOrderByNaturezaAscOrdemAscNomeAsc());
-        if (!transacao.getCategoria().isAtivo()
-                && categorias.stream().noneMatch(c -> c.getId().equals(transacao.getCategoria().getId()))) {
-            categorias.add(transacao.getCategoria());
-        }
-        model.addAttribute("categorias", categorias);
+    private void adicionarListas(Model model) {
+        model.addAttribute("categorias", categoriaRepository.findAll());
         model.addAttribute("movimentos", Movimento.values());
     }
 
@@ -85,7 +79,7 @@ public class TransacaoController {
         if (usuario.isBloqueado()
                 || (usuario.getPapel() != Papel.ADMINISTRADOR
                 && !transacao.getConta().getCorrentista().getId().equals(usuario.getId()))) {
-            throw new AccessDeniedException("Acesso negado.");
+            throw new ResponseStatusException(FORBIDDEN, "Acesso negado.");
         }
     }
 }

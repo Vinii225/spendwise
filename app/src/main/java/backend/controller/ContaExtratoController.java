@@ -11,7 +11,6 @@ import backend.repository.ContaRepository;
 import backend.repository.TransacaoRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Controller
@@ -125,7 +125,7 @@ public class ContaExtratoController {
         Correntista usuario = usuarioDaSessao(session);
         if (usuario.getPapel() != Papel.ADMINISTRADOR
                 && !conta.getCorrentista().getId().equals(usuario.getId())) {
-            throw new AccessDeniedException("Acesso negado.");
+            throw new ResponseStatusException(FORBIDDEN, "Acesso negado.");
         }
     }
 }
