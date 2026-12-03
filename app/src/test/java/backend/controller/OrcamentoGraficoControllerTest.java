@@ -2,7 +2,9 @@ package backend.controller;
 
 import backend.config.SecurityConfig;
 import backend.dto.OrcamentoCategoriaResumo;
+import backend.model.Correntista;
 import backend.model.NaturezaCategoria;
+import backend.model.Papel;
 import backend.repository.OrcamentoQuery;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +40,11 @@ class OrcamentoGraficoControllerTest {
         given(orcamentoQuery.buscarPorAno(2025)).willReturn(List.of(resumo));
 
         mockMvc.perform(get("/api/orcamento").param("ano", "2025"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get("/api/orcamento")
+                        .sessionAttr("usuario", usuarioLogado())
+                        .param("ano", "2025"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].categoriaId").value(1))
@@ -56,7 +63,8 @@ class OrcamentoGraficoControllerTest {
         given(orcamentoQuery.buscarPorAno(org.mockito.ArgumentMatchers.anyInt()))
                 .willReturn(List.of());
 
-        mockMvc.perform(get("/api/orcamento"))
+        mockMvc.perform(get("/api/orcamento")
+                        .sessionAttr("usuario", usuarioLogado()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
 
@@ -65,5 +73,11 @@ class OrcamentoGraficoControllerTest {
 
     private OrcamentoCategoriaResumo resumoDeTeste() {
         return new OrcamentoCategoriaResumo(1L, "Alimentação", NaturezaCategoria.SAIDA, 1);
+    }
+
+    private Correntista usuarioLogado() {
+        Correntista correntista = new Correntista();
+        correntista.setPapel(Papel.CORRENTISTA);
+        return correntista;
     }
 }
