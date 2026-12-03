@@ -9,10 +9,26 @@
 <body class="min-h-screen bg-slate-50 text-slate-900">
 <div th:replace="~{fragments/navigation :: navigation}"></div>
 <main class="mx-auto max-w-7xl px-6 py-10">
-    <div>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
         <p class="text-sm font-semibold text-cyan-700">Planejamento financeiro</p>
         <h1 class="mt-1 text-3xl font-bold">Orçamento anual</h1>
         <p class="mt-2 text-slate-500" th:text="|Valores agrupados por categoria em ${ano}|">Valores do ano</p>
+        </div>
+        <form th:action="@{/orcamento}" method="get" class="flex items-end gap-3">
+            <div>
+                <label for="ano" class="mb-1 block text-sm font-medium text-slate-700">Ano</label>
+                <select id="ano" name="ano" class="rounded-lg border border-slate-300 bg-white px-3 py-2.5">
+                    <option th:each="opcao : ${anosDisponiveis}"
+                            th:value="${opcao}"
+                            th:text="${opcao}"
+                            th:selected="${opcao == ano}">Ano</option>
+                </select>
+            </div>
+            <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2.5 font-semibold text-white hover:bg-slate-700">
+                Consultar
+            </button>
+        </form>
     </div>
 
     <div class="mt-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">

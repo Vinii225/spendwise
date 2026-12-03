@@ -7,12 +7,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.Year;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 @Controller
 @RequestMapping("/orcamento")
@@ -30,15 +32,23 @@ public class OrcamentoController {
     }
 
     @GetMapping
-    public String visualizar(Model model) {
-        int ano = Year.now().getValue();
+    public String visualizar(@RequestParam(required = false) Integer ano, Model model) {
+        int anoSelecionado = ano == null ? Year.now().getValue() : ano;
         Map<NaturezaCategoria, List<OrcamentoCategoriaResumo>> categoriasPorNatureza =
-                agruparPorNatureza(orcamentoQuery.buscarPorAno(ano));
+                agruparPorNatureza(orcamentoQuery.buscarPorAno(anoSelecionado));
 
-        model.addAttribute("ano", ano);
+        model.addAttribute("ano", anoSelecionado);
+        model.addAttribute("anosDisponiveis", anosDisponiveis());
         model.addAttribute("meses", MESES);
         model.addAttribute("categoriasPorNatureza", categoriasPorNatureza);
         return "orcamento/list";
+    }
+
+    private List<Integer> anosDisponiveis() {
+        int anoAtual = Year.now().getValue();
+        return IntStream.rangeClosed(anoAtual - 5, anoAtual + 1)
+                .boxed()
+                .toList();
     }
 
     private Map<NaturezaCategoria, List<OrcamentoCategoriaResumo>> agruparPorNatureza(
