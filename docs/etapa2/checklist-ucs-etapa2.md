@@ -4,22 +4,22 @@
 >
 > Pontuação da etapa (Cronograma): UC23 + UC22 + UC24 + UC07 + UC08 + RNF 05 + RNF 07 + RNF 08 + RNF 09 = **100 pts** (+ UC09 opcional = **115 pts**)
 
-## Status: Em andamento — ~50/100 pts obrigatórios + 15 opcionais
+## Status: Em andamento — 70/100 pts obrigatórios + 15 opcionais
 
 | Item | Pts | Status | O que falta |
 | --- | --- | --- | --- |
 | UC07 | 15 | Concluído | — |
 | RNF 05 (PRG) | 10 | Concluído | — |
 | RNF 07 (paginação) | 10 | Concluído | — |
-| RNF 09 (autorização) | 10 | Parcial | Migrar checagem manual (`AuthInterceptor`/`validarAcesso`) para Spring Security; `SecurityConfig` hoje libera `anyRequest().permitAll()` e desabilita CSRF |
+| RNF 09 (autorização) | 10 | Concluído | Autorização por rota e método usando Spring Security; checagens de propriedade dos recursos continuam nos serviços/controllers |
 | UC24 | 10 | Parcial | Falta ação em `CorrentistaController`/`CorrentistaService` para o admin bloquear/desbloquear (campo e leitura já existem) |
-| RNF 08 (autenticação) | 10 | Não implementado | Aplicar hash (ex. BCrypt) em `CorrentistaService.autenticar` e no cadastro — hoje compara senha em texto puro |
-| UC22 | 10 | Não implementado | Criar `CategoriaController` + service + template de listagem (entidade/repository já existem) |
-| UC23 | 10 | Não implementado | Criar `CategoriaController` + service + template de cadastro/edição |
+| RNF 08 (autenticação) | 10 | Concluído | Senhas novas e legadas usam BCrypt via `PasswordEncoder` e `AuthenticationManager` |
+| UC22 | 10 | Concluído | `CategoriaController`, service e template de listagem implementados |
+| UC23 | 10 | Concluído | Cadastro e edição de categorias implementados |
 | UC08 | 15 | Concluído | — |
 | UC09 (opcional) | 15 | Concluído | — |
 
-**Ordem sugerida para o que ainda está pendente:** UC22 → UC23 (mesma base, desbloqueia CRUD de categoria) → UC24 (ação de bloqueio, pouco esforço) → RNF 08 (hash de senha, pouco esforço, risco de segurança) → RNF 09 (migração para Spring Security).
+**Ordem sugerida para o que ainda está pendente:** UC24 (ação de bloqueio/desbloqueio, pouco esforço).
 
 ### Tarefas disponíveis no Kanban
 
@@ -212,8 +212,8 @@ As tarefas **#17, #18, #19, #25 e #26** não foram consideradas disponíveis por
 
 - **RNF 05 (PRG):** implementado — todo POST bem-sucedido devolve `redirect:` (ver `AuthController`, `CadastroController`, `ContaController`, `CorrentistaController`, `TransacaoCriacaoController`, `TransacaoController`, `ComentarioCrudController`).
 - **RNF 07 (paginação):** implementado — `ContaExtratoController.listarContas` e `CorrentistaController.listar` usam `Pageable`, refletindo no banco; testado em `PaginationTest.java`.
-- **RNF 08 (autenticação):** não implementado — `CorrentistaService.autenticar` compara a senha em texto puro (`correntista.getSenha().equals(senha)`, sem hash). A coluna já é `varchar(255)` pra comportar um hash, mas nenhum algoritmo (BCrypt etc.) é aplicado nem no cadastro nem no login.
-- **RNF 09 (autorização):** parcial — o controle de acesso funciona (via `AuthInterceptor` + checagens `validarAcesso` nos controllers de conta/transação/comentário), mas não usa o Spring Security pra isso: `SecurityConfig.java` libera `anyRequest().permitAll()` e desabilita CSRF, então toda a autorização é manual, fora do filtro de segurança.
+- **RNF 08 (autenticação):** implementado — `PasswordEncoder` usa BCrypt para novas senhas e a migração `V6__hash_senhas_com_bcrypt` converte credenciais legadas. O login usa `AuthenticationManager`/`UserDetailsService`.
+- **RNF 09 (autorização):** implementado — `SecurityConfig` exige autenticação por padrão, `@EnableMethodSecurity` habilita `@PreAuthorize` e controllers administrativos restringem as operações ao papel `ADMINISTRADOR`. As checagens de propriedade dos recursos continuam complementando a autorização.
 
 ## DevOps
 
